@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight 3 • Module 3 • A Bite to Eat & I Scream for Ice Cream! — 10 Игр</title>
+<style>
+  :root {
+    --bg: #fff8eb;
+    --card: #ffffff;
+    --primary: #ff5964;
+    --secondary: #ffbe0b;
+    --accent: #3a86ff;
+    --green: #06d6a0;
+    --purple: #8338ec;
+    --dark: #2b2d42;
+    --light-border: #ffe5b4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 15px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-radius: 24px;
+    box-shadow: 0 12px 35px rgba(43, 45, 66, 0.2);
+    border: 4px solid #fff;
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(90deg, #ff5964, #ff9f1c, #ffbe0b, #06d6a0, #3a86ff, #8338ec);
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    text-shadow: 1px 2px 4px rgba(0,0,0,0.25);
+  }
+  header h1 { font-size: 1.65rem; margin-bottom: 6px; }
+  header p { font-size: 1rem; font-weight: 600; opacity: 0.95; }
+
+  /* Top Control Bar */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    padding: 12px 20px;
+    border-bottom: 3px dashed var(--secondary);
+  }
+  .star-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #fff3b0, #ffe066);
+    padding: 8px 16px;
+    border-radius: 50px;
+    border: 2px solid #f59f00;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: #b45309;
+  }
+  .progress-wrap {
+    flex: 1;
+    min-width: 180px;
+    background: #eee;
+    height: 18px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid #ddd;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06d6a0, #3a86ff, #8338ec);
+    transition: width 0.4s ease;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 9px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+  }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn-music { background: #8338ec; color: #fff; }
+  .btn-cheat { background: #3a86ff; color: #fff; }
+  .btn-gift { background: linear-gradient(135deg, #ff5964, #ffbe0b); color: #fff; animation: pulse 2s infinite; }
+  .btn-cert { background: #06d6a0; color: #1b4332; }
+  .btn-all { background: #ff9f1c; color: #fff; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 20px;
+    background: #fff3d6;
+    justify-content: center;
+  }
+  .tab-btn {
+    background: #fff;
+    border: 2px solid var(--secondary);
+    color: var(--dark);
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .tab-btn.done {
+    background: #d8f3dc;
+    border-color: var(--green);
+    color: #1b4332;
+  }
+
+  /* Cheat Sheet & Gift Panels */
+  .panel {
+    display: none;
+    margin: 15px 20px;
+    padding: 18px;
+    border-radius: 18px;
+    background: #fff;
+    border: 3px solid var(--accent);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  }
+  .panel.open { display: block; }
+  .panel h2 { color: var(--purple); margin-bottom: 12px; font-size: 1.3rem; }
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .cheat-item {
+    background: #f0f7ff;
+    border: 2px solid #bde0fe;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .speak-btn {
+    background: var(--secondary);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Gift Chest */
+  .gift-box {
+    text-align: center;
+    background: linear-gradient(135deg, #fff0f3, #fff8eb);
+    border-color: var(--primary);
+  }
+  .gift-chest {
+    font-size: 4rem;
+    cursor: pointer;
+    display: inline-block;
+    margin: 10px 0;
+    transition: transform 0.3s;
+  }
+  .gift-chest:hover { transform: rotate(-8deg) scale(1.1); }
+
+  /* Game Cards */
+  .games-area { padding: 15px 20px 25px; }
+  .game-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 3px solid var(--light-border);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+  }
+  .game-card.hidden { display: none; }
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed #eee;
+  }
+  .game-title { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+  .game-badge {
+    background: #e0fbfc;
+    color: #006d77;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* Interactive Elements */
+  .q-row {
+    background: #fdfbf7;
+    border: 2px solid #f3e5ab;
+    border-radius: 14px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .q-text { font-weight: 700; font-size: 1.05rem; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt-btn {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--accent); background: #eff6ff; }
+  .opt-btn.correct { background: var(--green); color: #fff; border-color: #059669; }
+  .opt-btn.wrong { background: var(--primary); color: #fff; border-color: #dc2626; }
+
+  /* Word Builder / Scramble */
+  .letter-pool, .letter-slot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 42px;
+    padding: 6px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    align-items: center;
+  }
+  .letter-slot { background: #fffbeb; border: 2px dashed var(--secondary); min-width: 140px; }
+  .tile {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tile.placed { background: var(--purple); }
+
+  /* Memory Match */
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .mem-grid { grid-template-columns: repeat(3, 1fr); } }
+  .mem-card {
+    background: linear-gradient(135deg, #3a86ff, #8338ec);
+    color: #fff;
+    height: 75px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .mem-card.flipped { background: #fff3b0; color: var(--dark); border: 2px solid var(--secondary); }
+  .mem-card.matched { background: var(--green); color: #fff; cursor: default; }
+
+  /* Certificate */
+  .cert-box {
+    background: linear-gradient(135deg, #fffdf5, #fff3cc);
+    border: 6px double #f59f00;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: center;
+    position: relative;
+  }
+  .cert-title { font-size: 1.8rem; color: #b45309; font-weight: 900; margin-bottom: 8px; }
+  .cert-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+  }
+  .cert-inputs input {
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px solid #f59f00;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🇬🇧🇷🇺 Spotlight 3 • Module 3 • A Bite to Eat &amp; I Scream for Ice Cream!</h1>
+    <p>10 ярких интерактивных игр • Цель: 300 звёзд ⭐ • Подарочный сундук 🎁</p>
+  </header>
+
+  <div class="top-bar">
+    <div class="star-box">⭐ <span id="starCount">0</span> / 300</div>
+    <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+    <div class="controls">
+      <button class="btn btn-music" onclick="toggleMusic()" id="musicBtn">🎵 Музыка: ВЫКЛ</button>
+      <button class="btn btn-cheat" onclick="togglePanel('cheatPanel')">📖 Шпаргалка</button>
+      <button class="btn btn-gift" onclick="togglePanel('giftPanel')">🎁 Подарок</button>
+      <button class="btn btn-cert" onclick="togglePanel('certPanel')">🏆 Сертификат</button>
+      <button class="btn btn-all" onclick="showAllGames()" id="viewModeBtn">📋 Все 10 игр</button>
+    </div>
+  </div>
+
+  <!-- ШПАРГАЛКА -->
+  <div class="panel" id="cheatPanel">
+    <h2>📖 Шпаргалка на русском языке (Spotlight 3, Module 3)</h2>
+    <p style="margin-bottom:10px; font-weight:600;">Нажми 🔊, чтобы послушать правильное произношение слов и фраз!</p>
+    <div class="cheat-grid" id="cheatGrid"></div>
+    <div style="margin-top:14px; background:#fff8eb; padding:12px; border-radius:12px; border:2px solid #ffbe0b; line-height:1.6;">
+      <strong>💡 Ответы к заданиям на страницах учебника:</strong><br>
+      • <b>Spotlight on the UK («A bite to eat!»):</b><br>
+      &nbsp;&nbsp;1) I have tea and <b>cake</b> every day at 4 o’clock. (Я пью чай с тортом каждый день в 4 часа.)<br>
+      &nbsp;&nbsp;2) My favourite breakfast is sausages, <b>eggs</b> and toast. (Мой любимый завтрак — сосиски, яйца и тост.)<br>
+      &nbsp;&nbsp;3) On Saturdays we have fish and <b>chips</b> for lunch. (По субботам на обед у нас рыба и картофель фри.)<br>
+      • <b>Spotlight on Russia («I scream for ice cream!»):</b><br>
+      &nbsp;&nbsp;— Вкусы мороженого: <b>chocolate</b> (шоколадное), <b>vanilla</b> (ванильное), <b>fruit</b> (фруктовое).<br>
+      &nbsp;&nbsp;— Где покупают: <b>in shops and kiosks</b> (в магазинах и киосках), ходят в <b>ice cream cafés</b>.<br>
+      &nbsp;&nbsp;— В кафе: <i>"I’d like an ice cream. — What flavour? — Chocolate, please. — It’s 50 rubles."</i>
+    </div>
+  </div>
+
+  <!-- ПОДАРОК -->
+  <div class="panel gift-box" id="giftPanel">
+    <h2>🎁 Волшебный сундук с подарком звёзд!</h2>
+    <p>Нажми на сундук, чтобы забрать бонусный набор звёзд на пути к сертификату!</p>
+    <div class="gift-chest" id="giftChest" onclick="claimGift()">🎁</div>
+    <div id="giftStatus" style="font-weight:800; color:#d90429; font-size:1.1rem;">Сундук закрыт! Нажми, чтобы открыть (+50 ⭐)</div>
+  </div>
+
+  <!-- СЕРТИФИКАТ -->
+  <div class="panel" id="certPanel">
+    <div class="cert-box">
+      <div class="cert-title">🏆 СЕРТИФИКАТ ПОБЕДИТЕЛЯ 🏆</div>
+      <p style="font-size:1.1rem; font-weight:700;">Награждается ученик(ца) 3 класса за отличное знание темы<br>«Spotlight 3 • Module 3 • A Bite to Eat &amp; I Scream for Ice Cream!»</p>
+      <div class="cert-inputs">
+        <input type="text" id="studentName" placeholder="Имя и фамилия ученика">
+        <input type="text" id="studentClass" placeholder="Класс (например, 3А)">
+        <input type="text" id="certDate" placeholder="Дата">
+      </div>
+      <div style="font-size:1.4rem; font-weight:900; color:#059669; margin:10px 0;">
+        Набрано звёзд: ⭐ <span id="certStars">0</span> / 300
+      </div>
+      <p id="certRank" style="font-weight:800; color:#8338ec; margin-bottom:12px;">Собери 300 звёзд для золотого звания «Супер-знаток»!</p>
+      <button class="btn btn-cert" onclick="window.print()">🖨️ Распечатать / Сохранить сертификат</button>
+    </div>
+  </div>
+
+  <!-- НАВИГАЦИЯ ПО 10 ИГРАМ -->
+  <div class="nav-tabs" id="navTabs"></div>
+
+  <!-- КОНТЕЙНЕР ИГР -->
+  <div class="games-area" id="gamesArea"></div>
+</div>
+
+<script>
+// Данные словаря Spotlight 3 Module 3 (A bite to eat & I scream for ice cream)
+const VOCAB = [
+  { en: "teatime", ru: "время чаепития (в 4 часа)", emoji: "🫖" },
+  { en: "cake", ru: "торт / кекс", emoji: "🍰" },
+  { en: "sausages", ru: "сосиски", emoji: "🌭" },
+  { en: "eggs", ru: "яйца", emoji: "🍳" },
+  { en: "toast", ru: "тост", emoji: "🍞" },
+  { en: "fish and chips", ru: "рыба и картофель фри", emoji: "🐟" },
+  { en: "ice cream", ru: "мороженое", emoji: "🍦" },
+  { en: "chocolate", ru: "шоколадное", emoji: "🍫" },
+  { en: "vanilla", ru: "ванильное", emoji: "🍨" },
+  { en: "fruit flavour", ru: "фруктовый вкус", emoji: "🍓" },
+  { en: "kiosk", ru: "киоск", emoji: "🏪" },
+  { en: "festival", ru: "фестиваль", emoji: "🎪" }
+];
+
+let stars = 0;
+let giftClaimed = false;
+let viewAll = false;
+let currentTab = 0;
+const gameStars = new Array(10).fill(0);
+const maxGameStars = 25; // 10 * 25 = 250 + 50 подарок = 300 звезд!
+
+// Web Audio API (Весёлая мелодия и звуки эффектов)
+let audioCtx = null;
+let musicPlaying = false;
+let musicTimer = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, duration, type = 'triangle', vol = 0.12) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+function playSuccess() {
+  playTone(523.25, 0.12);
+  setTimeout(() => playTone(659.25, 0.12), 100);
+  setTimeout(() => playTone(783.99, 0.22), 200);
+}
+
+function playError() {
+  playTone(220, 0.25, 'sawtooth', 0.08);
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (musicPlaying) {
+    musicPlaying = false;
+    clearInterval(musicTimer);
+    btn.textContent = '🎵 Музыка: ВЫКЛ';
+  } else {
+    musicPlaying = true;
+    btn.textContent = '🎶 Музыка: ВКЛ';
+    const melody = [523, 587, 659, 523, 659, 698, 784, 659, 587, 659, 523, 440, 494, 523];
+    let step = 0;
+    musicTimer = setInterval(() => {
+      if (!musicPlaying) return;
+      playTone(melody[step % melody.length], 0.25, 'sine', 0.05);
+      step++;
+    }, 380);
+  }
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function addStars(gameIdx, amount) {
+  if (gameIdx >= 0) {
+    const allowed = Math.min(amount, maxGameStars - gameStars[gameIdx]);
+    if (allowed <= 0) return;
+    gameStars[gameIdx] += allowed;
+    stars += allowed;
+  } else {
+    stars += amount;
+  }
+  if (stars > 300) stars = 300;
+  updateUI();
+  playSuccess();
+}
+
+function updateUI() {
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('certStars').textContent = stars;
+  document.getElementById('progressBar').style.width = Math.min(100, (stars / 300) * 100) + '%';
+  const rank = document.getElementById('certRank');
+  if (stars >= 300) rank.textContent = '👑 Звание: ЗОЛОТОЙ СУПЕР-ЗНАТОК SPOTLIGHT 3 (300/300 ⭐)!';
+  else if (stars >= 200) rank.textContent = '🌟 Звание: МАСТЕР АНГЛИЙСКОГО ЯЗЫКА!';
+  else if (stars >= 100) rank.textContent = '🚀 Звание: ОТЛИЧНЫЙ ИССЛЕДОВАТЕЛЬ!';
+  renderTabs();
+}
+
+function togglePanel(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+function claimGift() {
+  if (giftClaimed) return;
+  giftClaimed = true;
+  document.getElementById('giftChest').textContent = '🎊';
+  document.getElementById('giftStatus').textContent = 'Ура! Ты открыл подарок и получил +50 бонусных звёзд ⭐!';
+  addStars(-1, 50);
+}
+
+// Заполнение шпаргалки
+const cheatGrid = document.getElementById('cheatGrid');
+VOCAB.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'cheat-item';
+  div.innerHTML = `<span>${item.emoji} <b>${item.en}</b> — ${item.ru}</span>
+    <button class="speak-btn" onclick="speak('${item.en}')">🔊</button>`;
+  cheatGrid.appendChild(div);
+});
+
+// Дата в сертификате
+document.getElementById('certDate').value = new Date().toLocaleDateString('ru-RU');
+
+const GAME_NAMES = [
+  "1. Переводчик",
+  "2. Аудио-угадайка",
+  "3. Текст UK (пропуски)",
+  "4. Текст Russia (Правда/Ложь)",
+  "5. Диалог в кафе",
+  "6. Собери слово",
+  "7. Парочки (Мемори)",
+  "8. Ответь на вопросы",
+  "9. Вставь букву",
+  "10. Супер-блиц"
+];
+
+function renderTabs() {
+  const nav = document.getElementById('navTabs');
+  nav.innerHTML = '';
+  GAME_NAMES.forEach((name, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (!viewAll && currentTab === idx ? ' active' : '') + (gameStars[idx] >= maxGameStars ? ' done' : '');
+    btn.textContent = `${name} (${gameStars[idx]}/${maxGameStars}⭐)`;
+    btn.onclick = () => {
+      viewAll = false;
+      currentTab = idx;
+      document.getElementById('viewModeBtn').textContent = '📋 Все 10 игр';
+      updateVisibility();
+      renderTabs();
+    };
+    nav.appendChild(btn);
+  });
+}
+
+function showAllGames() {
+  viewAll = !viewAll;
+  document.getElementById('viewModeBtn').textContent = viewAll ? '🎯 По одной игре' : '📋 Все 10 игр';
+  updateVisibility();
+  renderTabs();
+}
+
+function updateVisibility() {
+  document.querySelectorAll('.game-card').forEach((card, idx) => {
+    if (viewAll || idx === currentTab) card.classList.remove('hidden');
+    else card.classList.add('hidden');
+  });
+}
+
+const gamesArea = document.getElementById('gamesArea');
+
+function createCard(idx, title, desc) {
+  const card = document.createElement('div');
+  card.className = 'game-card';
+  card.id = 'game-' + idx;
+  card.innerHTML = `
+    <div class="game-header">
+      <div class="game-title">${title}</div>
+      <div class="game-badge">Награда: до ${maxGameStars} ⭐</div>
+    </div>
+    <p style="margin-bottom:12px; font-weight:600; color:#555;">${desc}</p>
+    <div id="body-${idx}"></div>
+  `;
+  gamesArea.appendChild(card);
+  return document.getElementById('body-' + idx);
+}
+
+// ИГРА 1: Переводчик (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(0, "🎯 Игра 1. Весёлый переводчик", "Выбери правильный перевод английского слова:");
+  const qs = [
+    { q: "🍰 cake", opts: ["торт / кекс", "сосиски", "мороженое"], ans: 0 },
+    { q: "🌭 sausages", opts: ["яйца", "сосиски", "тост"], ans: 1 },
+    { q: "🍨 vanilla", opts: ["шоколадное", "ванильное", "фруктовое"], ans: 1 },
+    { q: "🏪 kiosk", opts: ["киоск", "фестиваль", "улица"], ans: 0 },
+    { q: "🐟 fish and chips", opts: ["чай с тортом", "яичница с тостом", "рыба и картофель фри"], ans: 2 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${i+1}. ${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(0, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 2: Аудио-угадайка (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(1, "🎧 Игра 2. Послушай и угадай", "Нажми на кнопку 🔊, послушай слово и выбери его значение:");
+  const qs = [
+    { word: "teatime", opts: ["🫖 время чаепития", "🍦 мороженое", "🎪 фестиваль"], ans: 0 },
+    { word: "chocolate", opts: ["🍓 фруктовый", "🍫 шоколадный", "🍨 ванильный"], ans: 1 },
+    { word: "eggs", opts: ["🍞 тост", "🌭 сосиски", "🍳 яйца"], ans: 2 },
+    { word: "ice cream", opts: ["🍦 мороженое", "🍰 торт", "🐟 рыба"], ans: 0 },
+    { word: "toast", opts: ["🫖 чай", "🍞 тост", "🏪 магазин"], ans: 1 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">Слово №${i+1}: <button class="btn btn-cheat" onclick="speak('${item.word}')">🔊 Послушать</button></span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(1, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 3: Заполни пропуски в тексте UK «A bite to eat!» (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(2, "🇬🇧 Игра 3. Текст «A bite to eat!» (Пропуски)", "Вспомни задание со страницы Spotlight on the UK и вставь нужное слово:");
+  const qs = [
+    { q: "A: I have tea and 1) c___ every day at 4 o’clock.", opts: ["cake", "chips", "cream"], ans: 0 },
+    { q: "B: My favourite breakfast is sausages, 2) e___ and toast.", opts: ["eat", "eggs", "ice"], ans: 1 },
+    { q: "C: On Saturdays we have fish and 3) c___ for lunch.", opts: ["cake", "chocolate", "chips"], ans: 2 },
+    { q: "A: I love teatime! I have tea every day at ___ o’clock.", opts: ["4", "6", "8"], ans: 0 },
+    { q: "C: There’s a great fish and chip ___ in our street.", opts: ["kiosk", "shop", "café"], ans: 1 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${i+1}. ${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(2, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 4: Правда или Ложь по тексту Russia «I scream for ice cream!» (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(3, "🇷🇺 Игра 4. Правда или Ложь? («I scream for ice cream!»)", "Проверь факты из текста про мороженое в России:");
+  const qs = [
+    { q: "Russian children eat ice cream in hot and cold weather. (В жаркую и холодную погоду)", ans: 0 },
+    { q: "Children buy ice cream only in toy shops. (Только в магазинах игрушек)", ans: 1 },
+    { q: "They go to ice cream cafés with their friends. (Ходят в кафе-мороженое с друзьями)", ans: 0 },
+    { q: "Flavours in the text: chocolate, vanilla and tomato. (Шоколад, ваниль и томат)", ans: 1 },
+    { q: "People in Russia have special ice cream festivals! (Проводят фестивали мороженого)", ans: 0 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${i+1}. ${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    ["✅ Правда", "❌ Ложь"].forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(3, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 5: Диалог «In an Ice cream Café» (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(4, "🍦 Игра 5. Диалог «In an Ice cream Café»", "Дополни реплики из диалога в кафе-мороженом:");
+  const qs = [
+    { q: "A: Hello. Can I ___ you? (Чем могу помочь?)", opts: ["help", "like", "eat"], ans: 0 },
+    { q: "B: Yes, please. I’d ___ an ice cream.", opts: ["want", "like", "have"], ans: 1 },
+    { q: "A: What ___? (Какой вкус?)", opts: ["colour", "name", "flavour"], ans: 2 },
+    { q: "B: ___, please. (Шоколадное, пожалуйста.)", opts: ["Chocolate", "Vanilla", "Sausages"], ans: 0 },
+    { q: "A: Here you are. It’s ___ rubles.", opts: ["10", "50", "100"], ans: 1 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${i+1}. ${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(4, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 6: Собери слово из букв (5 слов по 5 звезд)
+(function() {
+  const body = createCard(5, "🔤 Игра 6. Собери слово из букв", "Нажимай на перемешанные буквы, чтобы собрать английское слово:");
+  const words = [
+    { target: "CAKE", hint: "🍰 торт / кекс", scrambled: ["K", "C", "E", "A"] },
+    { target: "EGGS", hint: "🍳 яйца", scrambled: ["G", "E", "S", "G"] },
+    { target: "TOAST", hint: "🍞 тост", scrambled: ["A", "T", "S", "O", "T"] },
+    { target: "CHIPS", hint: "🍟 картофель фри", scrambled: ["H", "C", "P", "I", "S"] },
+    { target: "KIOSK", hint: "🏪 киоск", scrambled: ["I", "K", "S", "O", "K"] }
+  ];
+  words.forEach(w => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${w.hint}:</span>
+      <div class="letter-slot"></div>
+      <div class="letter-pool"></div>
+      <button class="btn" style="background:#eee;">↺ Сброс</button>`;
+    const slot = row.querySelector('.letter-slot');
+    const pool = row.querySelector('.letter-pool');
+    let solved = false;
+
+    function fillPool() {
+      slot.innerHTML = '';
+      pool.innerHTML = '';
+      w.scrambled.forEach(ch => {
+        const t = document.createElement('span');
+        t.className = 'tile';
+        t.textContent = ch;
+        t.onclick = () => {
+          if (solved) return;
+          if (t.parentElement === pool) {
+            t.classList.add('placed');
+            slot.appendChild(t);
+          } else {
+            t.classList.remove('placed');
+            pool.appendChild(t);
+          }
+          const current = Array.from(slot.children).map(x => x.textContent).join('');
+          if (current === w.target) {
+            solved = true;
+            slot.style.borderColor = '#06d6a0';
+            slot.style.background = '#d8f3dc';
+            speak(w.target.toLowerCase());
+            addStars(5, 5);
+          }
+        };
+        pool.appendChild(t);
+      });
+    }
+    row.querySelector('button').onclick = () => { if (!solved) fillPool(); };
+    fillPool();
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 7: Мемори (6 пар -> 25 звезд при завершении)
+(function() {
+  const body = createCard(6, "🃏 Игра 7. Найди парочки (Мемори)", "Открывай карточки и соединяй английское слово с русским переводом (25 ⭐ за все пары):");
+  const pairs = [
+    { id: 1, text: "🍰 cake" }, { id: 1, text: "торт / кекс" },
+    { id: 2, text: "🌭 sausages" }, { id: 2, text: "сосиски" },
+    { id: 3, text: "🍨 vanilla" }, { id: 3, text: "ванильное" },
+    { id: 4, text: "🍫 chocolate" }, { id: 4, text: "шоколадное" },
+    { id: 5, text: "🏪 kiosk" }, { id: 5, text: "киоск" },
+    { id: 6, text: "🎪 festival" }, { id: 6, text: "фестиваль" }
+  ].sort(() => Math.random() - 0.5);
+
+  const grid = document.createElement('div');
+  grid.className = 'mem-grid';
+  let first = null, lock = false, matchedCount = 0;
+
+  pairs.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.textContent = '❓';
+    card.onclick = () => {
+      if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      card.classList.add('flipped');
+      card.textContent = p.text;
+      if (!first) {
+        first = { card, p };
+      } else {
+        lock = true;
+        if (first.p.id === p.id) {
+          setTimeout(() => {
+            first.card.classList.add('matched');
+            card.classList.add('matched');
+            first = null;
+            lock = false;
+            matchedCount++;
+            playTone(660, 0.15);
+            if (matchedCount === 6) addStars(6, 25);
+          }, 300);
+        } else {
+          setTimeout(() => {
+            first.card.classList.remove('flipped');
+            first.card.textContent = '❓';
+            card.classList.remove('flipped');
+            card.textContent = '❓';
+            first = null;
+            lock = false;
+          }, 700);
+        }
+      }
+    };
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
+})();
+
+// ИГРА 8: Ответь на 5 вопросов из учебника (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(7, "💬 Игра 8. Ответь на 5 вопросов из учебника", "Подбери правильный ответ на вопросы со страницы «I scream for ice cream!»:");
+  const qs = [
+    { q: "1. Do you like ice cream?", opts: ["Yes, I do! Yummy!", "At 4 o’clock.", "Fish and chips."], ans: 0 },
+    { q: "2. Where do you buy it?", opts: ["Sausages and eggs.", "In shops and kiosks.", "Chocolate flavour."], ans: 1 },
+    { q: "3. Do you eat it in winter?", opts: ["It’s 50 rubles.", "On Saturdays.", "Yes, I eat it in cold weather too!"], ans: 2 },
+    { q: "4. What’s your favourite flavour?", opts: ["Chocolate and vanilla!", "In our street.", "Can I help you?"], ans: 0 },
+    { q: "5. Can you make ice cream?", opts: ["Tea and cake.", "Yes, I can! / No, I can’t.", "Thank you. Bye."], ans: 1 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(7, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 9: Вставь пропущенную букву (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(8, "✏️ Игра 9. Вставь пропущенную букву", "Какая буква убежала из слова?");
+  const qs = [
+    { q: "c _ k e (торт)", opts: ["a", "o", "u"], ans: 0 },
+    { q: "v a n _ l l a (ванильное)", opts: ["e", "i", "y"], ans: 1 },
+    { q: "f l a v _ u r (вкус)", opts: ["a", "e", "o"], ans: 2 },
+    { q: "s a u s _ g e s (сосиски)", opts: ["o", "a", "i"], ans: 1 },
+    { q: "c h o c _ l a t e (шоколадное)", opts: ["o", "a", "u"], ans: 0 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${i+1}. ${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(8, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+// ИГРА 10: Супер-блиц на 300 звёзд (5 вопросов по 5 звезд)
+(function() {
+  const body = createCard(9, "🚀 Игра 10. Финальный супер-блиц", "Ответь на 5 финальных вопросов по обеим страницам Spotlight 3:");
+  const qs = [
+    { q: "Во сколько часов в Великобритании время чаепития (teatime)?", opts: ["At 4 o’clock", "At 7 o’clock", "At 10 o’clock"], ans: 0 },
+    { q: "В какой день недели едят fish and chips на обед?", opts: ["On Mondays", "On Saturdays", "On Sundays"], ans: 1 },
+    { q: "Сколько стоит шоколадное мороженое в диалоге?", opts: ["30 rubles", "50 rubles", "90 rubles"], ans: 1 },
+    { q: "Выбери лишнее слово (не относится к завтраку из текста):", opts: ["sausages", "eggs", "ice cream"], ans: 2 },
+    { q: "Закончи заголовок страницы про Россию: «I ___ for ice cream!»", opts: ["scream", "dream", "like"], ans: 0 }
+  ];
+  qs.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'q-row';
+    row.innerHTML = `<span class="q-text">${i+1}. ${item.q}</span><div class="opts"></div>`;
+    const optsDiv = row.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (b.dataset.done) return;
+        if (oi === item.ans) {
+          b.classList.add('correct');
+          optsDiv.querySelectorAll('button').forEach(x => x.dataset.done = '1');
+          addStars(9, 5);
+        } else { b.classList.add('wrong'); playError(); }
+      };
+      optsDiv.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+})();
+
+renderTabs();
+updateVisibility();
+</script>
+</body>
+</html>
